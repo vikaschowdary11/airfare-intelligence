@@ -1,0 +1,13 @@
+scenario_id,airline,source_city,departure_time,stops,arrival_time,destination_city,class,duration,days_left,duration_minutes,airline_class,is_nonstop,is_last_minute_7d,days_left_inv,duration_per_stop_min,predicted_price_inr,finite_numeric_ok
+S01_short_economy_nonstop_midwindow,Indigo,Delhi,Morning,zero,Afternoon,Mumbai,Economy,2.17,15,130.2,Indigo_Economy,1,0,0.0667,130.2,3103.38,True
+S02_short_economy_nonstop_last_minute,Indigo,Delhi,Morning,zero,Afternoon,Mumbai,Economy,2.17,2,130.2,Indigo_Economy,1,1,0.5,130.2,6649.12,True
+S03_short_economy_nonstop_early_bird,AirAsia,Bangalore,Early_Morning,zero,Morning,Hyderabad,Economy,1.25,45,75.0,AirAsia_Economy,1,0,0.0222,75.0,1740.93,True
+S04_economy_one_stop_long_duration,SpiceJet,Kolkata,Evening,one,Night,Bangalore,Economy,12.5,10,750.0,SpiceJet_Economy,0,0,0.1,375.0,9117.89,True
+S05_economy_two_stops_very_long,GO_FIRST,Chennai,Night,two_or_more,Evening,Delhi,Economy,24.5,20,1470.0,GO_FIRST_Economy,0,0,0.05,490.0,6880.54,True
+S06_economy_late_night_red_eye,Air_India,Mumbai,Late_Night,zero,Early_Morning,Chennai,Economy,2.0,7,120.0,Air_India_Economy,1,1,0.1429,120.0,6038.55,True
+S07_economy_vistara_one_stop,Vistara,Hyderabad,Afternoon,one,Evening,Kolkata,Economy,8.75,28,525.0,Vistara_Economy,0,0,0.0357,262.5,7090.55,True
+S08_business_nonstop_vistara_urgent,Vistara,Delhi,Morning,zero,Morning,Mumbai,Business,2.25,1,135.0,Vistara_Business,1,1,1.0,135.0,40039.77,True
+S09_business_nonstop_vistara_early,Vistara,Delhi,Morning,zero,Morning,Mumbai,Business,2.25,40,135.0,Vistara_Business,1,0,0.025,135.0,36794.62,True
+S10_business_one_stop_air_india,Air_India,Chennai,Early_Morning,one,Night,Bangalore,Business,14.0,5,840.0,Air_India_Business,0,1,0.2,420.0,60077.06,True
+S11_business_two_stops_long_haul,Vistara,Kolkata,Evening,two_or_more,Night,Chennai,Business,26.0,12,1560.0,Vistara_Business,0,0,0.0833,520.0,61240.18,True
+S12_business_late_night_arrival,Air_India,Bangalore,Afternoon,one,Late_Night,Delhi,Business,9.5,30,570.0,Air_India_Business,0,0,0.0333,285.0,50478.81,True

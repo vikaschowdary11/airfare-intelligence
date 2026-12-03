@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirFare Intelligence — Indian Domestic Airfare Estimator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <header class="navbar" id="top">
+    <div class="container nav-inner">
+      <a href="#dashboard" class="brand" aria-label="AirFare Intelligence Home">
+        <span class="brand-icon" aria-hidden="true">✈</span>
+        <span class="brand-text">
+          <strong>AirFare</strong><span>Intelligence</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="navMenu"
+      >
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="navMenu" aria-label="Primary navigation">
+        <a href="#dashboard" class="nav-link active">Dashboard</a>
+        <a href="#prediction-section" class="nav-link">Fare Prediction</a>
+        <a href="#analytics-section" class="nav-link">Analytics</a>
+        <a href="#model-section" class="nav-link">About Model</a>
+      </nav>
+
+      <div class="api-status-wrap">
+        <button
+          type="button"
+          class="status-pill status-checking"
+          id="apiStatusPill"
+          title="Click to refresh backend health status"
+          aria-live="polite"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="apiStatusText">Checking API...</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero / Dashboard Overview Section -->
+    <section class="hero" id="dashboard">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">ML-Powered Domestic Fare Analytics · INR</span>
+          <h1>Estimate Indian Domestic Airfares with Explainable Machine Learning</h1>
+          <p class="hero-subtitle">
+            Explore single-itinerary and batch fare estimates powered by a tuned Scikit-learn
+            Random Forest pipeline trained on 300,153 Indian flight listings across six major hubs.
+          </p>
+          <div class="hero-actions">
+            <a href="#prediction-section" class="btn btn-primary">Estimate Flight Fare</a>
+            <a href="#analytics-section" class="btn btn-secondary">View Model Analytics</a>
+          </div>
+        </div>
+
+        <div class="hero-visual card">
+          <div class="visual-header">
+            <span class="visual-badge">Evaluated Pipeline Snapshot</span>
+            <span class="visual-tag" id="heroModelTag">Loading...</span>
+          </div>
+          <div class="kpi-mini-grid">
+            <div class="kpi-mini">
+              <span class="kpi-label">Held-Out Test MAE</span>
+              <strong class="kpi-val" id="heroMae">—</strong>
+            </div>
+            <div class="kpi-mini">
+              <span class="kpi-label">Held-Out Test RMSE</span>
+              <strong class="kpi-val" id="heroRmse">—</strong>
+            </div>
+            <div class="kpi-mini">
+              <span class="kpi-label">Explained Variance (R²)</span>
+              <strong class="kpi-val" id="heroR2">—</strong>
+            </div>
+            <div class="kpi-mini">
+              <span class="kpi-label">Test Flights Evaluated</span>
+              <strong class="kpi-val" id="heroSamples">—</strong>
+            </div>
+          </div>
+          <p class="visual-footnote">
+            Metrics loaded directly from verified Phase 5 held-out evaluation via <code>GET /insights</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Alert Banner -->
+    <div class="container">
+      <div id="globalBanner" class="alert-banner hidden" role="alert" aria-live="assertive"></div>
+    </div>
+
+    <!-- Flight Prediction + Result Section -->
+    <section class="section" id="prediction-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Interactive Estimator</span>
+            <h2>Single Flight Fare Prediction</h2>
+            <p class="section-desc">
+              Enter the nine raw flight attributes below. Duration is specified in decimal hours
+              and converted to minutes inside the backend ML pipeline.
+            </p>
+          </div>
+          <div class="preset-actions">
+            <button type="button" class="btn btn-ghost" id="presetEconomyBtn">Load Economy Sample</button>
+            <button type="button" class="btn btn-ghost" id="presetBusinessBtn">Load Business Sample</button>
+          </div>
+        </div>
+
+        <div class="prediction-layout">
+          <!-- Form Card -->
+          <form class="card form-card" id="predictionForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="airline">Airline <span class="req">*</span></label>
+                <select id="airline" name="airline" required></select>
+                <span class="field-error" id="err-airline"></span>
+              </div>
+
+              <div class="field">
+                <label for="travelClass">Travel Class <span class="req">*</span></label>
+                <select id="travelClass" name="class" required></select>
+                <span class="field-error" id="err-class"></span>
+              </div>
+
+              <div class="field">
+                <label for="sourceCity">Source City <span class="req">*</span></label>
+                <select id="sourceCity" name="source_city" required></select>
+                <span class="field-error" id="err-source_city"></span>
+              </div>
+
+              <div class="field">
+                <label for="destinationCity">Destination City <span class="req">*</span></label>
+                <div class="input-with-btn">
+                  <select id="destinationCity" name="destination_city" required></select>
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    id="swapCitiesBtn"
+                    title="Swap source and destination cities"
+                    aria-label="Swap source and destination cities"
+                  >⇄</button>
+                </div>
+                <span class="field-error" id="err-destination_city"></span>
+              </div>
+
+              <div class="field">
+                <label for="departureTime">Departure Time <span class="req">*</span></label>
+                <select id="departureTime" name="departure_time" required></select>
+                <span class="field-error" id="err-departure_time"></span>
+              </div>
+
+              <div class="field">
+                <label for="arrivalTime">Arrival Time <span class="req">*</span></label>
+                <select id="arrivalTime" name="arrival_time" required></select>
+                <span class="field-error" id="err-arrival_time"></span>
+              </div>
+
+              <div class="field">
+                <label for="stops">Stops <span class="req">*</span></label>
+                <select id="stops" name="stops" required></select>
+                <span class="field-error" id="err-stops"></span>
+              </div>
+
+              <div class="field">
+                <label for="duration">Duration (Decimal Hours) <span class="req">*</span></label>
+                <input
+                  type="number"
+                  id="duration"
+                  name="duration"
+                  step="0.01"
+                  min="0.1"
+                  max="72"
+                  placeholder="e.g. 2.25 for 2h 15m"
+                  required
+                />
+                <span class="field-hint" id="durationHint">Training range: 0.83–47.75 hrs</span>
+                <span class="field-error" id="err-duration"></span>
+              </div>
+
+              <div class="field">
+                <label for="daysLeft">Days Left Before Departure <span class="req">*</span></label>
+                <input
+                  type="number"
+                  id="daysLeft"
+                  name="days_left"
+                  step="1"
+                  min="1"
+                  max="365"
+                  placeholder="e.g. 7 (1 to 365)"
+                  required
+                />
+                <span class="field-hint" id="daysLeftHint">Training range: 1–49 days (≤ 7d = last-minute)</span>
+                <span class="field-error" id="err-days_left"></span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="predictBtn">
+                <span class="btn-spinner hidden" id="predictSpinner" aria-hidden="true"></span>
+                <span id="predictBtnText">Predict Airfare</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="addToBatchBtn">Add to Batch Queue</button>
+              <button type="button" class="btn btn-ghost" id="resetFormBtn">Reset</button>
+            </div>
+          </form>
+
+          <!-- Result Card -->
+          <aside class="card result-card" id="resultCard" aria-live="polite">
+            <div class="result-empty" id="resultEmpty">
+              <div class="empty-icon" aria-hidden="true">₹</div>
+              <h3>Ready for Fare Estimation</h3>
+              <p>
+                Configure a flight itinerary on the left and click <strong>Predict Airfare</strong>
+                to inspect the estimated fare in INR.
+              </p>
+            </div>
+
+            <div class="result-loading hidden" id="resultLoading">
+              <div class="loader-ring" aria-hidden="true"></div>
+              <p>Running pipeline inference...</p>
+            </div>
+
+            <div class="result-error hidden" id="resultError" role="alert">
+              <h3>Prediction Request Failed</h3>
+              <p id="resultErrorText"></p>
+            </div>
+
+            <div class="result-content hidden" id="resultContent">
+              <div class="result-top">
+                <span class="result-badge" id="resStatusBadge">success</span>
+                <span class="result-version" id="resModelVersion">—</span>
+              </div>
+              <div class="result-price-block">
+                <span class="price-caption">Estimated Airfare (INR)</span>
+                <div class="price-value" id="resPrice">—</div>
+              </div>
+
+              <dl class="result-meta-grid">
+                <div><dt>Airline</dt><dd id="resAirline">—</dd></div>
+                <div><dt>Route</dt><dd id="resRoute">—</dd></div>
+                <div><dt>Travel Class</dt><dd id="resClass">—</dd></div>
+                <div><dt>Stops</dt><dd id="resStops">—</dd></div>
+                <div><dt>Duration</dt><dd id="resDuration">—</dd></div>
+                <div><dt>Booking Window</dt><dd id="resBooking">—</dd></div>
+              </dl>
+
+              <div class="advisory-box hidden" id="resAdvisoryBox" role="note">
+                <strong id="resAdvisoryTitle">High-Fare Uncertainty Advisory</strong>
+                <p id="resAdvisoryText"></p>
+              </div>
+
+              <p class="disclaimer">
+                Predicted airfare is an estimate based on historical training data. Actual fares may vary.
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Batch Prediction Interface -->
+        <div class="card batch-card" id="batch-section">
+          <div class="batch-header">
+            <div>
+              <span class="section-kicker">Multi-Scenario Comparison</span>
+              <h3>Batch Fare Prediction</h3>
+              <p class="section-desc">
+                Queue multiple flight scenarios (or load a sample batch with an invalid row to test partial error isolation) and run <code>POST /predict/batch</code>.
+              </p>
+            </div>
+            <div class="batch-controls">
+              <button type="button" class="btn btn-ghost" id="loadSampleBatchBtn">Load Sample Batch</button>
+              <button type="button" class="btn btn-ghost" id="clearBatchBtn">Clear Queue</button>
+              <button type="button" class="btn btn-primary" id="runBatchBtn" disabled>
+                <span class="btn-spinner hidden" id="batchSpinner" aria-hidden="true"></span>
+                <span>Run Batch Prediction (<span id="batchQueueCount">0</span>)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="batch-status-bar hidden" id="batchSummaryBar" aria-live="polite"></div>
+
+          <div class="table-wrap">
+            <table class="data-table" id="batchTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Flight Details</th>
+                  <th>Predicted Fare (INR)</th>
+                  <th>Status</th>
+                  <th>Validation / Error Details</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody">
+                <tr class="empty-row">
+                  <td colspan="6">
+                    No scenarios queued yet. Use <strong>Add to Batch Queue</strong> above or click <strong>Load Sample Batch</strong>.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analytics Dashboard Section -->
+    <section class="section section-alt" id="analytics-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Verified Phase 5 Benchmarks</span>
+            <h2>Model Evaluation &amp; Error Analytics</h2>
+            <p class="section-desc">
+              All metrics and Chart.js visualizations below are rendered directly from verified Phase 5 outputs via <code>GET /insights</code>.
+            </p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="refreshInsightsBtn">Refresh Insights</button>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="metrics-grid" id="insightsKpiGrid">
+          <article class="card metric-card">
+            <span class="metric-label">Test MAE</span>
+            <strong class="metric-value" id="kpiMae">—</strong>
+            <span class="metric-sub">Mean absolute error (INR)</span>
+          </article>
+          <article class="card metric-card">
+            <span class="metric-label">Test RMSE</span>
+            <strong class="metric-value" id="kpiRmse">—</strong>
+            <span class="metric-sub">Root mean squared error (INR)</span>
+          </article>
+          <article class="card metric-card">
+            <span class="metric-label">Test R²</span>
+            <strong class="metric-value" id="kpiR2">—</strong>
+            <span class="metric-sub">Coefficient of determination</span>
+          </article>
+          <article class="card metric-card">
+            <span class="metric-label">Test Samples</span>
+            <strong class="metric-value" id="kpiSamples">—</strong>
+            <span class="metric-sub">Untouched 20% held-out rows</span>
+          </article>
+        </div>
+
+        <div id="analyticsFallback" class="alert-banner hidden" role="status"></div>
+
+        <!-- Chart Grid -->
+        <div class="charts-grid">
+          <article class="card chart-card">
+            <div class="chart-head">
+              <h3>Baseline vs. Tuned Models (MAE &amp; RMSE)</h3>
+              <span class="chart-sub">Phase 3 vs. Phase 4 comparison on 60,031 test flights</span>
+            </div>
+            <div class="chart-box"><canvas id="chartBaselineVsTuned"></canvas></div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="chart-head">
+              <h3>MAE Comparison (INR)</h3>
+              <span class="chart-sub">Lower values indicate smaller typical fare error</span>
+            </div>
+            <div class="chart-box"><canvas id="chartMae"></canvas></div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="chart-head">
+              <h3>RMSE Comparison (INR)</h3>
+              <span class="chart-sub">Lower values indicate fewer large tail errors</span>
+            </div>
+            <div class="chart-box"><canvas id="chartRmse"></canvas></div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="chart-head">
+              <h3>R² Score Comparison</h3>
+              <span class="chart-sub">Higher values indicate stronger fare variance explained</span>
+            </div>
+            <div class="chart-box"><canvas id="chartR2"></canvas></div>
+          </article>
+
+          <article class="card chart-card chart-wide">
+            <div class="chart-head">
+              <h3>Top 10 Validation Permutation Feature Importances</h3>
+              <span class="chart-sub">Mean validation RMSE increase (INR) when feature is permuted (48,025 validation rows)</span>
+            </div>
+            <div class="chart-box chart-box-tall"><canvas id="chartFeatureImportance"></canvas></div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="chart-head">
+              <h3>Cabin-Class Error Comparison</h3>
+              <span class="chart-sub">Held-out MAE and RMSE across Economy vs. Business</span>
+            </div>
+            <div class="chart-box"><canvas id="chartCabinErrors"></canvas></div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="chart-head">
+              <h3>Airline-Level Error Comparison</h3>
+              <span class="chart-sub">Held-out MAE and RMSE across all six carriers</span>
+            </div>
+            <div class="chart-box"><canvas id="chartAirlineErrors"></canvas></div>
+          </article>
+
+          <article class="card chart-card chart-wide">
+            <div class="chart-head">
+              <h3>Fare-Bracket Error Analysis</h3>
+              <span class="chart-sub">MAE and RMSE segmented by actual ticket price bracket (INR)</span>
+            </div>
+            <div class="chart-box"><canvas id="chartFareBrackets"></canvas></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Information & Limitations Section -->
+    <section class="section" id="model-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Architecture &amp; Transparency</span>
+            <h2>Model Configuration, Feature Engineering &amp; Limitations</h2>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <article class="card info-card">
+            <h3>Frozen Model Configuration</h3>
+            <dl class="spec-list" id="modelSpecList">
+              <div><dt>Model</dt><dd id="specModelType">—</dd></div>
+              <div><dt>Number of Estimators</dt><dd id="specEstimators">—</dd></div>
+              <div><dt>Maximum Depth</dt><dd id="specMaxDepth">—</dd></div>
+              <div><dt>Minimum Samples Split</dt><dd id="specMinSplit">—</dd></div>
+              <div><dt>Minimum Samples Leaf</dt><dd id="specMinLeaf">—</dd></div>
+              <div><dt>Maximum Features</dt><dd id="specMaxFeatures">—</dd></div>
+              <div><dt>Duration Conversion</dt><dd id="specDurationConv">—</dd></div>
+              <div><dt>Last-Minute Cutoff</dt><dd id="specLastMinute">—</dd></div>
+              <div><dt>Artifact Size</dt><dd id="specSizeMb">—</dd></div>
+            </dl>
+            <div class="spec-metrics-note" id="specEvalSummary">
+              Evaluation metrics loaded from <code>GET /insights</code>.
+            </div>
+          </article>
+
+          <article class="card info-card">
+            <h3>Retained Engineered Features</h3>
+            <p class="muted-intro">
+              All five engineered features are computed deterministically inside the Scikit-learn
+              pipeline without data leakage:
+            </p>
+            <ul class="feature-explain-list" id="engineeredFeatureList">
+              <li><strong>airline_class:</strong> Combines airline and cabin class so the model separates carrier-specific Economy and Business pricing tiers.</li>
+              <li><strong>is_nonstop:</strong> Binary flag indicating direct flights with zero stops, which often carry distinct pricing relative to connecting itineraries.</li>
+              <li><strong>is_last_minute:</strong> Binary indicator flagging bookings within 7 days of departure (<code>days_left &le; 7</code>) to capture urgent fare surges.</li>
+              <li><strong>days_left_inv:</strong> Reciprocal booking window (<code>1 / max(days_left, 1)</code>) capturing sharp nonlinear price escalation close to departure.</li>
+              <li><strong>duration_per_stop:</strong> Flight duration in minutes divided by <code>(stops + 1)</code>, distinguishing long-haul legs from layover-inflated durations.</li>
+            </ul>
+            <div class="note-callout">
+              <strong>Ordinal Encoding Note:</strong> <code>class</code> (Economy &rarr; 0, Business &rarr; 1) and
+              <code>stops</code> (zero &rarr; 0, one &rarr; 1, two_or_more &rarr; 2) preserve ordered categories for
+              tree splitting and must not be interpreted as equal numerical distances.
+            </div>
+          </article>
+
+          <article class="card info-card limitations-card">
+            <h3>Model Limitations &amp; Prediction Advisory</h3>
+            <ul class="limitations-list">
+              <li>
+                <strong>Higher Business-Class Error:</strong> Business fares exhibit substantially larger error dispersion than Economy fares due to wider ticket price ranges (₹12,000–₹123,071 vs. ₹1,105–₹42,349).
+              </li>
+              <li>
+                <strong>Vistara Business Variance:</strong> Vistara Business listings show comparatively higher residual spread because dynamic fare-bucket jumps are not visible in coarse time-of-day bins.
+              </li>
+              <li>
+                <strong>High-Fare Uncertainty (&gt; ₹70,000):</strong> Rare high-value Business fares above ₹70,000 carry elevated prediction uncertainty and tend to shrink toward regional averages due to sparse extreme observations.
+              </li>
+              <li>
+                <strong>Historical Market Snapshot:</strong> Predictions reflect patterns observed in historical Kaggle data and cannot capture real-time inventory shocks, flash sales, or seasonal schedule changes.
+              </li>
+            </ul>
+            <p class="advisory-footnote">
+              Historical segment error metrics (such as P95 error) describe past test-set dispersion and are not guaranteed prediction intervals.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>AirFare Intelligence</strong> · Built on Python, Scikit-learn, FastAPI &amp; Chart.js</p>
+      <p class="footer-note">Historical fare estimation only — actual airline ticket prices may differ.</p>
+    </div>
+  </footer>
+</body>
+</html>

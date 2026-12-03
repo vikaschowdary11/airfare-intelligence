@@ -1,0 +1,5 @@
+model_label,phase,estimator,test_rows,mae_inr,rmse_inr,r2,train_time_sec,predict_ms_total,predict_ms_per_1k,artifact_size_bytes,artifact_size_mib
+Phase 4 Tuned Random Forest (Frozen),Phase 4/5,RandomForestRegressor,60031,1124.9562,2649.3639,0.986404,30.83,405.63,6.757,63317443.0,60.38
+Phase 3 Baseline Random Forest,Phase 3,RandomForestRegressor,60031,1090.8061,2683.9314,0.986047,87.58,,,143050830.0,136.42
+Phase 4 Tuned Decision Tree,Phase 4,DecisionTreeRegressor,60031,1311.2586,2955.5849,0.983079,4.86,455.73,7.592,,
+Phase 3 Baseline Decision Tree,Phase 3,DecisionTreeRegressor,60031,1169.7634,3511.5008,0.976115,10.71,,,,

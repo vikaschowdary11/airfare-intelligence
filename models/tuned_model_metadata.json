@@ -1,0 +1,203 @@
+{
+  "phase": "Phase 4 - Tuned & Size-Optimized Pipeline",
+  "selected_configuration": "RF_CV_Best (compress=6)",
+  "estimator_class": "RandomForestRegressor",
+  "estimator_params": {
+    "bootstrap": true,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_depth": 28,
+    "max_features": 0.8,
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 2,
+    "min_samples_split": 10,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 80,
+    "n_jobs": -1,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "compress_level": 6,
+  "saved_size_mb": 60.38,
+  "cv_strategy": "3-fold StratifiedKFold on 10 fare-price quantile bins (training data only)",
+  "primary_cv_metric": "neg_root_mean_squared_error",
+  "test_set_disclosure": "Held-out test set (60,031 rows) was previously evaluated in Phase 3; kept untouched during all Phase 4 tuning/ablation and evaluated once at the end.",
+  "test_metrics": {
+    "mae": 1124.9562,
+    "rmse": 2649.3639,
+    "r2": 0.986404,
+    "train_time_sec": 30.83,
+    "test_predict_ms_total": 520.68
+  },
+  "feature_engineering": {
+    "convert_duration_to_minutes": true,
+    "last_minute_threshold": 7,
+    "retained_engineered_features": [
+      "airline_class",
+      "is_nonstop",
+      "is_last_minute",
+      "days_left_inv",
+      "duration_per_stop"
+    ],
+    "nominal_features": [
+      "airline",
+      "source_city",
+      "departure_time",
+      "arrival_time",
+      "destination_city",
+      "airline_class"
+    ],
+    "ordinal_features": [
+      "stops",
+      "class"
+    ],
+    "numeric_features": [
+      "duration_minutes",
+      "days_left",
+      "is_nonstop",
+      "is_last_minute",
+      "days_left_inv",
+      "duration_per_stop"
+    ],
+    "ordinal_orders": {
+      "stops": [
+        "zero",
+        "one",
+        "two_or_more"
+      ],
+      "class": [
+        "Economy",
+        "Business"
+      ]
+    },
+    "transformed_feature_count": 46,
+    "transformed_feature_names": [
+      "duration_minutes",
+      "days_left",
+      "is_nonstop",
+      "is_last_minute",
+      "days_left_inv",
+      "duration_per_stop",
+      "stops",
+      "class",
+      "airline_AirAsia",
+      "airline_Air_India",
+      "airline_GO_FIRST",
+      "airline_Indigo",
+      "airline_SpiceJet",
+      "airline_Vistara",
+      "source_city_Bangalore",
+      "source_city_Chennai",
+      "source_city_Delhi",
+      "source_city_Hyderabad",
+      "source_city_Kolkata",
+      "source_city_Mumbai",
+      "departure_time_Afternoon",
+      "departure_time_Early_Morning",
+      "departure_time_Evening",
+      "departure_time_Late_Night",
+      "departure_time_Morning",
+      "departure_time_Night",
+      "arrival_time_Afternoon",
+      "arrival_time_Early_Morning",
+      "arrival_time_Evening",
+      "arrival_time_Late_Night",
+      "arrival_time_Morning",
+      "arrival_time_Night",
+      "destination_city_Bangalore",
+      "destination_city_Chennai",
+      "destination_city_Delhi",
+      "destination_city_Hyderabad",
+      "destination_city_Kolkata",
+      "destination_city_Mumbai",
+      "airline_class_AirAsia_Economy",
+      "airline_class_Air_India_Business",
+      "airline_class_Air_India_Economy",
+      "airline_class_GO_FIRST_Economy",
+      "airline_class_Indigo_Economy",
+      "airline_class_SpiceJet_Economy",
+      "airline_class_Vistara_Business",
+      "airline_class_Vistara_Economy"
+    ]
+  },
+  "input_schema": {
+    "base_features": [
+      "airline",
+      "source_city",
+      "departure_time",
+      "arrival_time",
+      "destination_city",
+      "stops",
+      "class",
+      "duration",
+      "days_left"
+    ],
+    "target_column": "price",
+    "categorical_options": {
+      "airline": [
+        "AirAsia",
+        "Air_India",
+        "GO_FIRST",
+        "Indigo",
+        "SpiceJet",
+        "Vistara"
+      ],
+      "source_city": [
+        "Bangalore",
+        "Chennai",
+        "Delhi",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai"
+      ],
+      "departure_time": [
+        "Afternoon",
+        "Early_Morning",
+        "Evening",
+        "Late_Night",
+        "Morning",
+        "Night"
+      ],
+      "arrival_time": [
+        "Afternoon",
+        "Early_Morning",
+        "Evening",
+        "Late_Night",
+        "Morning",
+        "Night"
+      ],
+      "destination_city": [
+        "Bangalore",
+        "Chennai",
+        "Delhi",
+        "Hyderabad",
+        "Kolkata",
+        "Mumbai"
+      ],
+      "stops": [
+        "zero",
+        "one",
+        "two_or_more"
+      ],
+      "class": [
+        "Economy",
+        "Business"
+      ]
+    },
+    "numeric_ranges_hours": {
+      "duration": {
+        "min": 0.83,
+        "max": 47.75
+      },
+      "days_left": {
+        "min": 1,
+        "max": 49
+      }
+    }
+  }
+}

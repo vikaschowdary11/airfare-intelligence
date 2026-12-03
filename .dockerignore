@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+dataset/
+models/best_model.joblib
+models/model_metadata.json
+notebooks/
+reports/figures/
+reports/phase4/
+reports/ieee_report/
+reports/IEEE_Project_Report_12409495.pdf
